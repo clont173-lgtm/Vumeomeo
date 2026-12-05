@@ -34,6 +34,8 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 -- Vòng FOV (luôn ở giữa màn hình)
 local circle = Instance.new("Frame")
+local fovOffset = Vector2.new(0, 0)
+local moveStep = 5
 circle.AnchorPoint = Vector2.new(0.5, 0.5)
 circle.Position = UDim2.fromScale(0.5, 0.5)
 circle.Size = UDim2.fromOffset(Settings.FOV * 2, Settings.FOV * 2)
@@ -44,7 +46,60 @@ Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
 local stroke = Instance.new("UIStroke", circle)
 stroke.Color = Color3.new(1, 1, 1)
 stroke.Thickness = 1.5
+-- Bảng chỉnh vị trí FOV
+local adjustFrame = Instance.new("Frame")
+adjustFrame.Size = UDim2.fromOffset(150, 150)
+adjustFrame.Position = UDim2.fromOffset(225, 60)
+adjustFrame.BackgroundColor3 = Color3.fromRGB(25,25,30)
+adjustFrame.Parent = gui
 
+Instance.new("UICorner", adjustFrame).CornerRadius = UDim.new(0,6)
+
+local function updateFOV()
+    circle.Position = UDim2.new(
+        0.5, fovOffset.X,
+        0.5, fovOffset.Y
+    )
+end
+
+local function addMoveButton(name, x, y, dx, dy)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.fromOffset(38,30)
+    b.Position = UDim2.fromOffset(x,y)
+    b.Text = name
+    b.Parent = adjustFrame
+
+    b.MouseButton1Click:Connect(function()
+        fovOffset += Vector2.new(dx,dy)
+        updateFOV()
+    end)
+end
+
+addMoveButton("↑",56,5,0,-moveStep)
+addMoveButton("↓",56,75,0,moveStep)
+addMoveButton("←",15,40,-moveStep,0)
+addMoveButton("→",97,40,moveStep,0)
+
+local resetBtn = Instance.new("TextButton")
+resetBtn.Size = UDim2.fromOffset(65,24)
+resetBtn.Position = UDim2.fromOffset(5,115)
+resetBtn.Text = "Đặt lại"
+resetBtn.Parent = adjustFrame
+
+resetBtn.MouseButton1Click:Connect(function()
+    fovOffset = Vector2.new(0,0)
+    updateFOV()
+end)
+
+local hideBtn = Instance.new("TextButton")
+hideBtn.Size = UDim2.fromOffset(65,24)
+hideBtn.Position = UDim2.fromOffset(80,115)
+hideBtn.Text = "Ẩn"
+hideBtn.Parent = adjustFrame
+
+hideBtn.MouseButton1Click:Connect(function()
+    adjustFrame.Visible = false
+end)
 -- Khung chính
 local main = Instance.new("Frame")
 main.Size = UDim2.fromOffset(200, 0)
@@ -284,7 +339,11 @@ local function makeButton(textFn, onClick)
 	end)
 	return btn
 end
-
+makeButton(function()
+    return "Mở chỉnh FOV"
+end, function()
+    adjustFrame.Visible = not adjustFrame.Visible
+end
 -- ===== Các điều khiển =====
 makeToggles({
 	{ text = "Aim thân", key = "AimEnabled", onChange = function(on) circle.Visible = on end },
